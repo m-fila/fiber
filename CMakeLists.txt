@@ -27,6 +27,7 @@ add_library(boost_fiber
   src/algo/algorithm.cpp
   src/algo/round_robin.cpp
   src/barrier.cpp
+  src/latch.cpp
   src/condition_variable.cpp
   src/context.cpp
   src/fiber.cpp
