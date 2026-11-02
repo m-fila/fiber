@@ -373,13 +373,21 @@ public:
       
     friend void intrusive_ptr_add_ref( context * ctx) noexcept {
         BOOST_ASSERT( nullptr != ctx);
+#if ! defined(BOOST_FIBERS_NO_ATOMICS)
         ctx->use_count_.fetch_add( 1, std::memory_order_relaxed);
+#else
+        ++( ctx->use_count_);
+#endif
     }
 
     friend void intrusive_ptr_release( context * ctx) noexcept {
         BOOST_ASSERT( nullptr != ctx);
+#if ! defined(BOOST_FIBERS_NO_ATOMICS)
         if ( 1 == ctx->use_count_.fetch_sub( 1, std::memory_order_release) ) {
             std::atomic_thread_fence( std::memory_order_acquire);
+#else
+        if ( 1 == --(ctx->use_count_) ) {
+#endif
             boost::context::fiber c = std::move( ctx->c_);
             // destruct context
             ctx->~context();
@@ -406,13 +414,21 @@ public:
 
     inline void intrusive_ptr_add_ref( context * ctx) noexcept {
         BOOST_ASSERT( nullptr != ctx);
+#if ! defined(BOOST_FIBERS_NO_ATOMICS)
         ctx->use_count_.fetch_add( 1, std::memory_order_relaxed);
+#else
+        ++( ctx->use_count_);
+#endif
     }
 
     inline void intrusive_ptr_release( context * ctx) noexcept {
         BOOST_ASSERT( nullptr != ctx);
+#if ! defined(BOOST_FIBERS_NO_ATOMICS)
         if ( 1 == ctx->use_count_.fetch_sub( 1, std::memory_order_release) ) {
             std::atomic_thread_fence( std::memory_order_acquire);
+#else
+        if ( 1 == --(ctx->use_count_) ) {
+#endif
             boost::context::fiber c = std::move( ctx->c_);
             // destruct context
             ctx->~context();
