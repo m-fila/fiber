@@ -24,8 +24,7 @@ template< typename R, typename ... Args >
 struct task_base : public shared_state< R > {
     typedef intrusive_ptr< task_base >  ptr_type;
 
-    virtual ~task_base() {
-    }
+    virtual ~task_base() = default;
 
     virtual void run( Args && ... args) = 0;
 
