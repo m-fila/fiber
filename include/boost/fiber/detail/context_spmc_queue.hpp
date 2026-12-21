@@ -44,24 +44,20 @@ private:
     class array {
     private:
         typedef std::atomic< context * >                atomic_type;
-        typedef atomic_type                             storage_type; 
 
         std::size_t         capacity_;
-        storage_type    *   storage_;
+        atomic_type     *   storage_;
 
     public:
         array( std::size_t capacity) :
             capacity_{ capacity },
-            storage_{ new storage_type[capacity_] } {
+            storage_{ new atomic_type[capacity_] } {
             for ( std::size_t i = 0; i < capacity_; ++i) {
-                ::new ( static_cast< void * >( std::addressof( storage_[i]) ) ) atomic_type{ nullptr };
+                storage_[i].store( nullptr, std::memory_order_relaxed);
             }
         }
 
         ~array() {
-            for ( std::size_t i = 0; i < capacity_; ++i) {
-                reinterpret_cast< atomic_type * >( std::addressof( storage_[i]) )->~atomic_type();
-            }
             delete [] storage_;
         }
 
@@ -70,15 +66,11 @@ private:
         }
 
         void push( std::size_t bottom, context * ctx) noexcept {
-            reinterpret_cast< atomic_type * >(
-                std::addressof( storage_[bottom % capacity_]) )
-                    ->store( ctx, std::memory_order_relaxed);
+            storage_[bottom % capacity_].store( ctx, std::memory_order_relaxed);
         }
 
         context * pop( std::size_t top) noexcept {
-            return reinterpret_cast< atomic_type * >(
-                std::addressof( storage_[top % capacity_]) )
-                    ->load( std::memory_order_relaxed);
+            return storage_[top % capacity_].load( std::memory_order_relaxed);
         }
 
         array * resize( std::size_t bottom, std::size_t top) {
