@@ -37,8 +37,7 @@ thread are possible that can be implemented on behalf of __algo__.
 
 A scheduler can not balance the load between threads, because a fiber is always
 resumed by the same thread (see [link migration Fibers and Threads]). Distribute
-tasks instead [footnote 1024cores.net:
-[@http://www.1024cores.net/home/scalable-architecture/task-scheduling-strategies Task Scheduling Strategies]]:
+tasks instead:
 
 * work-sharing: the threads take tasks from a common queue, for instance a
   [template_link buffered_channel] (see [link worker Running with worker threads])
